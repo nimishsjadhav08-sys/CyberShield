@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 800" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <pattern id="crtLines" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#ffffff" fill-opacity="0.035"/>
+    </pattern>
+  </defs>
+  <rect width="1400" height="800" fill="#070707"/>
+  <!-- Distorted surveillance screens -->
+  <g stroke="#262626" stroke-width="2" fill="#0B0B0B">
+    <rect x="80" y="110" width="380" height="240" rx="4"/>
+    <rect x="510" y="80" width="380" height="260" rx="4"/>
+    <rect x="940" y="110" width="380" height="240" rx="4"/>
+    <rect x="140" y="420" width="500" height="280" rx="4"/>
+    <rect x="760" y="420" width="500" height="280" rx="4"/>
+  </g>
+  <!-- Signal waves & glitching face silhouette -->
+  <g stroke="#E50914" stroke-width="1.5" fill="none" opacity="0.55">
+    <polyline points="105,230 170,230 195,180 220,280 250,205 275,245 340,245 365,195 430,230"/>
+    <ellipse cx="700" cy="200" rx="52" ry="68" stroke="#FF3030" opacity="0.35"/>
+    <line x1="650" y1="190" x2="750" y2="190" stroke="#FF3030" opacity="0.45"/>
+    <line x1="660" y1="215" x2="740" y2="215" stroke="#E50914" opacity="0.35"/>
+    <rect x="975" y="160" width="310" height="140" stroke="#2A2A2A"/>
+    <line x1="175" y1="520" x2="600" y2="520" stroke="#2A2A2A"/>
+    <line x1="175" y1="560" x2="490" y2="560" stroke="#E50914" opacity="0.45"/>
+    <line x1="795" y1="510" x2="1220" y2="510" stroke="#2A2A2A"/>
+    <line x1="795" y1="550" x2="1120" y2="550" stroke="#FF3030" opacity="0.45"/>
+  </g>
+  <rect width="1400" height="800" fill="url(#crtLines)"/>
+</svg>
+

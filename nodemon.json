@@ -1,0 +1,7 @@
+{
+  "watch": ["server.js", "src/"],
+  "ext": "js,json",
+  "ignore": ["data/*", "static/*", "tests/*", ".venv/*"],
+  "delay": 250
+}
+

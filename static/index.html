@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberShield — Digital Threat Intelligence & Protection Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/cybershield.css" />
+</head>
+<body>
+  <div class="crt-overlay" aria-hidden="true"></div>
+
+  <!-- Top Telemetry Bar -->
+  <div class="telemetry-strip">
+    <div class="telemetry-inner">
+      <div class="telemetry-left">
+        <span class="pulse-dot"></span>
+        <span class="mono-tag">SYS::NODE_01 // THREAT ENGINE ONLINE</span>
+        <span class="telemetry-sep">|</span>
+        <span id="telemetry-status" class="mono-tag muted">SYNCING TELEMETRY...</span>
+      </div>
+      <div class="telemetry-right">
+        <span id="integration-badges" class="integration-pills"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Primary Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#overview" class="brand" data-view-link="overview">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <path d="M16 3L27 7.5V15.5C27 22.1 22.3 27.6 16 29.5C9.7 27.6 5 22.1 5 15.5V7.5L16 3Z" stroke="#E50914" stroke-width="2"/>
+            <path d="M16 8.5L21.5 11V15.6C21.5 19.3 19.1 22.4 16 23.6C12.9 22.4 10.5 19.3 10.5 15.6V11L16 8.5Z" stroke="#FF3030" stroke-width="1.2" opacity="0.7"/>
+            <circle cx="16" cy="15.5" r="2.2" fill="#E50914"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">CYBER<span class="accent">SHIELD</span></span>
+          <span class="brand-sub">THREAT INTELLIGENCE // OPS</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <button class="nav-btn active" data-view="overview">Command Center</button>
+        <button class="nav-btn" data-view="scanners">Threat Scanners</button>
+        <button class="nav-btn" data-view="intel">Threat Intel</button>
+        <button class="nav-btn" data-view="terminal">Forensic Terminal</button>
+        <button class="nav-btn" data-view="community">Watchlist &amp; Reports</button>
+      </nav>
+
+      <div class="auth-controls">
+        <div id="user-badge" class="user-badge hidden">
+          <span class="clearance-pill" id="user-clearance">TIER-1</span>
+          <span class="user-name" id="user-name">operator</span>
+          <button id="open-vault-btn" class="btn btn-ghost btn-sm" title="API Key Vault">Vault</button>
+          <button id="logout-btn" class="btn btn-outline btn-sm">Sign Out</button>
+        </div>
+        <div id="guest-actions" class="guest-actions">
+          <button id="demo-login-btn" class="btn btn-ghost btn-sm">Demo Analyst</button>
+          <button id="open-auth-btn" class="btn btn-primary btn-sm">Access Terminal</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-shell">
+    <!-- VIEW 1: COMMAND CENTER / OVERVIEW -->
+    <section id="view-overview" class="view-section active">
+      <div class="hero-panel">
+        <div class="hero-backdrop" aria-hidden="true"></div>
+        <div class="hero-content">
+          <div class="hero-eyebrow">
+            <span class="badge badge-crimson">AI-ASSISTED DEFENSE</span>
+            <span class="mono-tag">REAL-TIME PHISHING, FRAUD &amp; IOC ANALYSIS</span>
+          </div>
+          <h1 class="hero-title glitch-title" data-text="EXPOSE THE TRAP BEFORE YOU CLICK">
+            EXPOSE THE TRAP BEFORE YOU CLICK
+          </h1>
+          <p class="hero-subtitle">
+            Investigate suspicious URLs, SMS/email lures, fake remote job offers, and financial scams
+            through live DNS, TLS certificate inspection, RDAP domain-age profiling, and threat feeds.
+          </p>
+
+          <!-- Instant Hero Quick Scanner -->
+          <form id="hero-quick-scan-form" class="hero-scanner-bar">
+            <label for="hero-url-input" class="sr-only">Enter suspicious URL or domain</label>
+            <input
+              id="hero-url-input"
+              type="text"
+              class="input-mono"
+              placeholder="Paste suspicious URL or domain (e.g. hxxps://paypa1-security-verify[.]xyz/login)"
+              required
+            />
+            <button type="submit" class="btn btn-primary">
+              <span class="btn-label">Inspect Target</span>
+            </button>
+            <button type="button" id="hero-sample-btn" class="btn btn-outline">Sample Phish</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- KPI Telemetry Grid -->
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <span class="kpi-label">TOTAL INVESTIGATIONS</span>
+          <strong class="kpi-value" id="stat-total-scans">--</strong>
+          <span class="kpi-meta" id="stat-avg-score">Avg Risk Score: --</span>
+        </article>
+        <article class="kpi-card kpi-danger">
+          <span class="kpi-label">HIGH / CRITICAL THREATS</span>
+          <strong class="kpi-value" id="stat-high-threats">--</strong>
+          <span class="kpi-meta">Malicious patterns flagged</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">ACTIVE THREAT IOCs</span>
+          <strong class="kpi-value" id="stat-total-iocs">--</strong>
+          <span class="kpi-meta">URLhaus, OpenPhish &amp; Local Intel</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">COMMUNITY REPORTS</span>
+          <strong class="kpi-value" id="stat-total-reports">--</strong>
+          <span class="kpi-meta" id="stat-verified-reports">Verified: --</span>
+        </article>
+      </div>
+
+      <!-- Dashboard Grid: Severity Breakdown + Recent Scans -->
+      <div class="dashboard-split">
+        <article class="panel-card skull-accent-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">THREAT TELEMETRY</h2>
+              <p class="panel-sub">Severity distribution across all recorded investigations</p>
+            </div>
+            <button id="refresh-stats-btn" class="btn btn-ghost btn-sm">Refresh</button>
+          </div>
+          <div id="severity-bars" class="severity-bars"></div>
+          <div class="divider"></div>
+          <h3 class="sub-heading">ACTIVE DETECTION MODULES</h3>
+          <div id="module-status-list" class="module-status-list"></div>
+        </article>
+
+        <article class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">RECENT FORENSIC LOGS</h2>
+              <p class="panel-sub">Click any case to inspect full technical telemetry and export IOCs</p>
+            </div>
+            <div class="filter-row">
+              <select id="history-type-filter" class="select-sm" aria-label="Filter by scanner type">
+                <option value="">All Types</option>
+                <option value="url">URL</option>
+                <option value="message">Message</option>
+                <option value="job">Fake Job</option>
+                <option value="financial">Financial</option>
+                <option value="email">Email Headers</option>
+              </select>
+              <select id="history-sev-filter" class="select-sm" aria-label="Filter by severity">
+                <option value="">All Severities</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+                <option value="safe">Safe</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>TYPE</th>
+                  <th>TARGET</th>
+                  <th>SCORE</th>
+                  <th>VERDICT</th>
+                  <th>TIMESTAMP</th>
+                </tr>
+              </thead>
+              <tbody id="recent-scans-body">
+                <tr><td colspan="6" class="empty-cell">Loading scan logs...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- VIEW 2: MULTI-VECTOR THREAT SCANNERS -->
+    <section id="view-scanners" class="view-section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">MULTI-VECTOR THREAT SCANNERS</h2>
+          <p class="section-sub">Select an investigation module. All analyzers run live engine rules, IOC extraction, and real network telemetry.</p>
+        </div>
+      </div>
+
+      <div class="scanner-tabs" role="tablist">
+        <button class="scanner-tab active" data-scanner="url">URL &amp; Domain</button>
+        <button class="scanner-tab" data-scanner="message">Phishing / SMS</button>
+        <button class="scanner-tab" data-scanner="job">Fake Job Offer</button>
+        <button class="scanner-tab" data-scanner="financial">Financial / Crypto</button>
+        <button class="scanner-tab" data-scanner="email">Email Headers</button>
+      </div>
+
+      <div class="scanner-workspace">
+        <!-- Input Forms Panel -->
+        <div class="panel-card scanner-form-card">
+          <!-- URL Scanner Form -->
+          <form id="form-scan-url" class="scanner-form active" data-scanner-panel="url">
+            <div class="form-head">
+              <h3>URL &amp; Domain Threat Analyzer</h3>
+              <div class="sample-btns">
+                <button type="button" class="btn btn-ghost btn-xs" data-sample="url-phish">Load Phish Sample</button>
+                <button type="button" class="btn btn-ghost btn-xs" data-sample="url-safe">Load Safe Sample</button>
+              </div>
+            </div>
+            <label class="field-label" for="url-input">Target URL or Domain (supports defanged hxxps[:]//...)</label>
+            <input id="url-input" type="text" class="input-mono" placeholder="https://suspicious-domain.xyz/login" required />
+            <label class="checkbox-row">
+              <input id="url-live-check" type="checkbox" checked />
+              <span>Run live DNS, TLS certificate, RDAP domain-age &amp; redirect trace</span>
+            </label>
+            <button type="submit" class="btn btn-primary btn-full">Run Deep URL Inspection</button>
+          </form>
+
+          <!-- Message Scanner Form -->
+          <form id="form-scan-message" class="scanner-form" data-scanner-panel="message">
+            <div class="form-head">
+              <h3>Scam, Smishing &amp; Phishing Message Analyzer</h3>
+              <div class="sample-btns">
+                <button type="button" class="btn btn-ghost btn-xs" data-sample="msg-smish">Load Smishing Sample</button>
+              </div>
+            </div>
+            <label class="field-label" for="msg-channel">Communication Channel</label>
+            <select id="msg-channel" class="input-base">
+              <option value="sms">SMS / Text Message</option>
+              <option value="email">Email Body</option>
+              <option value="social_dm">WhatsApp / Telegram / Social DM</option>
+            </select>
+            <label class="field-label" for="msg-text">Suspicious Message Content</label>
+            <textarea id="msg-text" rows="6" class="input-base" placeholder="Paste the full SMS, email, or DM text here..." required></textarea>
+            <label class="checkbox-row">
+              <input id="msg-live-check" type="checkbox" checked />
+              <span>Automatically inspect embedded URLs with live DNS/TLS/RDAP</span>
+            </label>
+            <button type="submit" class="btn btn-primary btn-full">Analyze Message &amp; Extract IOCs</button>
+          </form>
+
+          <!-- Fake Job Offer Form -->
+          <form id="form-scan-job" class="scanner-form" data-scanner-panel="job">
+            <div class="form-head">
+              <h3>Fake Job &amp; Recruitment Fraud Detector</h3>
+              <div class="sample-btns">
+                <button type="button" class="btn btn-ghost btn-xs" data-sample="job-scam">Load Scam Offer</button>
+              </div>
+            </div>
+            <div class="two-col">
+              <div>
+                <label class="field-label" for="job-email">Recruiter Email (optional)</label>
+                <input id="job-email" type="text" class="input-base" placeholder="hr.recruiting@gmail.com" />
+              </div>
+              <div>
+                <label class="field-label" for="job-pay">Stated Compensation (optional)</label>
+                <input id="job-pay" type="text" class="input-base" placeholder="$55/hr remote" />
+              </div>
+            </div>
+            <label class="field-label" for="job-site">Company Website / Portal URL (optional)</label>
+            <input id="job-site" type="text" class="input-mono" placeholder="https://company-onboarding-portal.icu" />
+            <label class="field-label" for="job-text">Job Offer / Interview Instructions</label>
+            <textarea id="job-text" rows="5" class="input-base" placeholder="Paste the recruiter message, interview instructions, or offer letter..." required></textarea>
+            <button type="submit" class="btn btn-primary btn-full">Inspect Recruitment Legitimacy</button>
+          </form>
+
+          <!-- Financial Fraud Form -->
+          <form id="form-scan-financial" class="scanner-form" data-scanner-panel="financial">
+            <div class="form-head">
+              <h3>Financial, Investment &amp; Crypto Fraud Inspector</h3>
+              <div class="sample-btns">
+                <button type="button" class="btn btn-ghost btn-xs" data-sample="fin-scam">Load Crypto Scam</button>
+              </div>
+            </div>
+            <div class="two-col">
+              <div>
+                <label class="field-label" for="fin-method">Payment Method</label>
+                <select id="fin-method" class="input-base">
+                  <option value="Crypto / USDT">Crypto / USDT / BTC</option>
+                  <option value="Wire Transfer">Bank Wire / ACH</option>
+                  <option value="Gift Cards">Gift Cards</option>
+                  <option value="Zelle / CashApp / Venmo">Zelle / CashApp / Venmo</option>
+                  <option value="Credit Card">Credit Card</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="fin-roi">Promised Return (optional)</label>
+                <input id="fin-roi" type="text" class="input-base" placeholder="e.g. 18% weekly guaranteed" />
+              </div>
+            </div>
+            <label class="field-label" for="fin-target">Platform URL or Wallet Address (optional)</label>
+            <input id="fin-target" type="text" class="input-mono" placeholder="https://... or 0x..." />
+            <label class="field-label" for="fin-desc">Transaction / Pitch Details</label>
+            <textarea id="fin-desc" rows="5" class="input-base" placeholder="Describe the investment pitch, withdrawal condition, or wire-change request..." required></textarea>
+            <button type="submit" class="btn btn-primary btn-full">Analyze Financial Fraud Risk</button>
+          </form>
+
+          <!-- Email Header Forensics Form -->
+          <form id="form-scan-email" class="scanner-form" data-scanner-panel="email">
+            <div class="form-head">
+              <h3>Email Header &amp; Spoofing Forensics</h3>
+              <div class="sample-btns">
+                <button type="button" class="btn btn-ghost btn-xs" data-sample="email-spoof">Load Spoofed Headers</button>
+              </div>
+            </div>
+            <label class="field-label" for="email-headers">Raw Email Headers (From, Reply-To, Return-Path, Authentication-Results, Received)</label>
+            <textarea id="email-headers" rows="9" class="input-mono" placeholder="From: Security &lt;alerts@paypal.com&gt;&#10;Reply-To: verify@evil-domain.xyz&#10;Authentication-Results: spf=fail dkim=fail dmarc=fail" required></textarea>
+            <button type="submit" class="btn btn-primary btn-full">Parse &amp; Verify Email Headers</button>
+          </form>
+        </div>
+
+        <!-- Live Results Panel -->
+        <div class="panel-card scanner-result-card" id="scanner-result-panel">
+          <div class="empty-state" id="scanner-empty-state">
+            <div class="empty-icon">[ ZERO-TRUST STANDBY ]</div>
+            <h3>Awaiting Target Submission</h3>
+            <p>Submit a URL, message, job offer, financial pitch, or raw email headers to receive a live risk score, forensic signals, and protection guidance.</p>
+          </div>
+          <div id="scanner-result-content" class="hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: THREAT INTELLIGENCE & IOC LOOKUP -->
+    <section id="view-intel" class="view-section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">THREAT INTELLIGENCE &amp; IOC DATABASE</h2>
+          <p class="section-sub">Correlate URLs, domains, IP addresses, crypto wallets, and file hashes against local &amp; live Abuse.ch URLhaus / OpenPhish feeds.</p>
+        </div>
+        <button id="sync-feeds-btn" class="btn btn-primary">Sync Live Public Feeds</button>
+      </div>
+
+      <div class="panel-card ioc-lookup-card">
+        <form id="ioc-lookup-form" class="ioc-lookup-bar">
+          <input id="ioc-lookup-input" type="text" class="input-mono" placeholder="Lookup IOC: domain, URL, IPv4, MD5/SHA256, email, or 0x/bc1 wallet..." required />
+          <button type="submit" class="btn btn-primary">Lookup IOC</button>
+        </form>
+        <div id="ioc-lookup-result" class="ioc-lookup-result hidden"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">INDICATORS OF COMPROMISE FEED</h3>
+            <p class="panel-sub" id="intel-count-label">Showing active threat indicators</p>
+          </div>
+          <div class="filter-row">
+            <input id="intel-search-input" type="text" class="input-sm input-mono" placeholder="Filter indicator..." />
+            <select id="intel-cat-filter" class="select-sm" aria-label="Filter IOC category">
+              <option value="">All Categories</option>
+              <option value="phishing">Phishing</option>
+              <option value="smishing">Smishing</option>
+              <option value="fake_job">Fake Job</option>
+              <option value="financial_fraud">Financial Fraud</option>
+              <option value="malware">Malware</option>
+              <option value="c2">C2 / Relay</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>INDICATOR</th>
+                <th>TYPE</th>
+                <th>CATEGORY</th>
+                <th>SEVERITY</th>
+                <th>CONF</th>
+                <th>SOURCE</th>
+                <th>DESCRIPTION</th>
+              </tr>
+            </thead>
+            <tbody id="intel-feed-body">
+              <tr><td colspan="7" class="empty-cell">Loading threat intelligence...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: INTERACTIVE FORENSIC TERMINAL -->
+    <section id="view-terminal" class="view-section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">CYBERSHIELD FORENSIC TERMINAL</h2>
+          <p class="section-sub">Execute live DNS, TLS, RDAP, IOC, entropy, Base64 decoding, and defanging utilities inside the command console.</p>
+        </div>
+      </div>
+
+      <div class="terminal-shell">
+        <div class="terminal-chrome">
+          <div class="terminal-dots">
+            <span class="dot red"></span><span class="dot amber"></span><span class="dot green"></span>
+            <span class="mono-tag">root@cybershield:~# investigative-console</span>
+          </div>
+          <div class="terminal-quick-cmds">
+            <button type="button" class="cmd-chip" data-cmd="help">help</button>
+            <button type="button" class="cmd-chip" data-cmd="status">status</button>
+            <button type="button" class="cmd-chip" data-cmd="scan https://paypa1-security-verify.xyz">scan phish</button>
+            <button type="button" class="cmd-chip" data-cmd="rdap github.com">rdap github.com</button>
+            <button type="button" class="cmd-chip" data-cmd="tls google.com">tls google.com</button>
+            <button type="button" class="cmd-chip" data-cmd="dns cloudflare.com">dns cloudflare.com</button>
+          </div>
+        </div>
+        <div id="terminal-output" class="terminal-output" role="log" aria-live="polite"></div>
+        <form id="terminal-form" class="terminal-input-row">
+          <span class="prompt-label">cybershield&gt;</span>
+          <input id="terminal-input" type="text" class="terminal-input" placeholder="Type command (e.g. help, scan example.org, rdap openai.com)..." autocomplete="off" />
+          <button type="submit" class="btn btn-primary btn-sm">Execute</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 5: WATCHLIST & COMMUNITY THREAT REPORTS -->
+    <section id="view-community" class="view-section">
+      <div class="dashboard-split">
+        <!-- Personal Asset Watchlist -->
+        <article class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">ASSET WATCHLIST MONITOR</h2>
+              <p class="panel-sub">Track domains or URLs and detect risk score changes via live re-scans</p>
+            </div>
+          </div>
+
+          <div id="watchlist-auth-gate" class="gate-box hidden">
+            <p>Sign in or activate the Demo Analyst session to manage your personal Watchlist.</p>
+            <button type="button" id="watchlist-demo-btn" class="btn btn-primary btn-sm">Activate Demo Analyst</button>
+          </div>
+
+          <div id="watchlist-content">
+            <form id="watchlist-add-form" class="inline-form">
+              <input id="watchlist-target-input" type="text" class="input-mono" placeholder="https://domain-to-watch.com" required />
+              <input id="watchlist-label-input" type="text" class="input-base" placeholder="Label (optional)" />
+              <button type="submit" class="btn btn-primary btn-sm">Monitor</button>
+            </form>
+            <div id="watchlist-list" class="watchlist-list"></div>
+          </div>
+        </article>
+
+        <!-- Submit Community Threat Report -->
+        <article class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">REPORT AN ACTIVE SCAM / THREAT</h2>
+              <p class="panel-sub">Submitted indicators are defanged and correlated into CyberShield's threat feed</p>
+            </div>
+          </div>
+          <form id="community-report-form" class="stacked-form">
+            <div class="two-col">
+              <div>
+                <label class="field-label" for="rep-cat">Category</label>
+                <select id="rep-cat" class="input-base">
+                  <option value="phishing">Phishing Link</option>
+                  <option value="smishing">SMS Scam (Smishing)</option>
+                  <option value="fake_job">Fake Job Offer</option>
+                  <option value="financial_fraud">Financial / Crypto Fraud</option>
+                  <option value="malware">Malware Distribution</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="rep-sev">Severity</label>
+                <select id="rep-sev" class="input-base">
+                  <option value="critical">Critical</option>
+                  <option value="high" selected>High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+            </div>
+            <label class="field-label" for="rep-title">Incident Title</label>
+            <input id="rep-title" type="text" class="input-base" placeholder="e.g. Fake FedEx Customs Fee SMS Campaign" required />
+            <label class="field-label" for="rep-indicator">Malicious URL, Domain, Phone, or Wallet</label>
+            <input id="rep-indicator" type="text" class="input-mono" placeholder="https://bad-domain.click/pay" required />
+            <label class="field-label" for="rep-desc">What Happened / Tactics Observed</label>
+            <textarea id="rep-desc" rows="3" class="input-base" placeholder="Explain how the scam works..." required></textarea>
+            <label class="field-label" for="rep-snippet">Evidence Snippet (optional)</label>
+            <input id="rep-snippet" type="text" class="input-base" placeholder="Short quote from the scam message" />
+            <button type="submit" class="btn btn-primary">Submit Threat Report</button>
+          </form>
+        </article>
+      </div>
+
+      <!-- Community Reports Feed -->
+      <article class="panel-card" style="margin-top: 1.5rem;">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">VERIFIED &amp; COMMUNITY THREAT REPORTS</h2>
+            <p class="panel-sub">Real-world scams reported by operators and community members</p>
+          </div>
+          <select id="report-cat-filter" class="select-sm" aria-label="Filter community reports">
+            <option value="">All Categories</option>
+            <option value="phishing">Phishing</option>
+            <option value="smishing">Smishing</option>
+            <option value="fake_job">Fake Job</option>
+            <option value="financial_fraud">Financial Fraud</option>
+            <option value="malware">Malware</option>
+          </select>
+        </div>
+        <div id="community-reports-grid" class="reports-grid"></div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Forensic Scan Inspection Modal -->
+  <dialog id="scan-detail-dialog" class="cyber-dialog">
+    <div class="dialog-header">
+      <div>
+        <span class="mono-tag accent">FORENSIC CASE FILE</span>
+        <h3 id="modal-scan-title">Scan Details</h3>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="close-scan-dialog">Close</button>
+    </div>
+    <div id="modal-scan-body" class="dialog-body"></div>
+  </dialog>
+
+  <!-- Authentication & API Vault Modal -->
+  <dialog id="auth-dialog" class="cyber-dialog dialog-sm">
+    <div class="dialog-header">
+      <div>
+        <span class="mono-tag accent">OPERATOR CLEARANCE</span>
+        <h3 id="auth-dialog-title">Authenticate Operator</h3>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="close-auth-dialog">Close</button>
+    </div>
+    <div class="dialog-body">
+      <div class="auth-tabs" id="auth-mode-tabs">
+        <button type="button" class="auth-tab active" data-auth-tab="login">Sign In</button>
+        <button type="button" class="auth-tab" data-auth-tab="register">Register</button>
+        <button type="button" class="auth-tab" data-auth-tab="vault">API Key Vault</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="stacked-form">
+        <label class="field-label" for="login-ident">Username or Email</label>
+        <input id="login-ident" type="text" class="input-base" placeholder="operator@cybershield.local" required />
+        <label class="field-label" for="login-pw">Password</label>
+        <input id="login-pw" type="password" class="input-base" placeholder="••••••••••••" required />
+        <button type="submit" class="btn btn-primary btn-full">Establish Session</button>
+        <button type="button" id="modal-demo-btn" class="btn btn-outline btn-full">Load Demo Investigator (fsociety_analyst)</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="stacked-form hidden">
+        <label class="field-label" for="reg-user">Operator Handle</label>
+        <input id="reg-user" type="text" class="input-base" placeholder="elliot_ops" required />
+        <label class="field-label" for="reg-email">Email</label>
+        <input id="reg-email" type="email" class="input-base" placeholder="elliot@proton.me" required />
+        <label class="field-label" for="reg-pw">Password (min 8 chars)</label>
+        <input id="reg-pw" type="password" class="input-base" minlength="8" placeholder="••••••••••••" required />
+        <button type="submit" class="btn btn-primary btn-full">Provision Operator Account</button>
+      </form>
+
+      <!-- API Key Vault Form -->
+      <form id="vault-form" class="stacked-form hidden">
+        <p class="vault-note">Configure optional external API keys for live VirusTotal, URLScan, AbuseIPDB, or Gemini/OpenAI analyst briefings. Keys are stored per-operator in SQLite.</p>
+        <label class="field-label" for="vault-vt">VirusTotal API Key</label>
+        <input id="vault-vt" type="password" class="input-mono" placeholder="Leave blank to keep existing" />
+        <label class="field-label" for="vault-us">URLScan.io API Key</label>
+        <input id="vault-us" type="password" class="input-mono" placeholder="Leave blank to keep existing" />
+        <label class="field-label" for="vault-abuse">AbuseIPDB API Key</label>
+        <input id="vault-abuse" type="password" class="input-mono" placeholder="Leave blank to keep existing" />
+        <label class="field-label" for="vault-gemini">Gemini API Key (AI Briefs)</label>
+        <input id="vault-gemini" type="password" class="input-mono" placeholder="Leave blank to keep existing" />
+        <label class="field-label" for="vault-openai">OpenAI API Key (AI Briefs)</label>
+        <input id="vault-openai" type="password" class="input-mono" placeholder="Leave blank to keep existing" />
+        <button type="submit" class="btn btn-primary btn-full">Save API Integrations</button>
+      </form>
+    </div>
+  </dialog>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/scanners.js"></script>
+  <script src="/static/js/terminal.js"></script>
+  <script src="/static/js/dashboard.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
+
